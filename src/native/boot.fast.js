@@ -1,8 +1,8 @@
-// Fast path: original boot is preserved in boot.original.js.
-// Set PS5_FAST_BOOT so shared helpers can skip diagnostic-only work.
+// PS5 14.20 fontRanges boot stage (fast path only).
+// Set PS5_FAST_BOOT so shared helpers use the fast-path behavior.
 window.__PS5_FAST_BOOT = true;
 
-// Inlined from src/poc/payload.js to avoid the dynamic load on the boot path.
+// Inlined payload helpers (no separate source load on the boot path).
 function poc_syscall(id, args = []) {
   return { rax: id, address: native_context.targets.syscall_wrapper, args: args };
 }

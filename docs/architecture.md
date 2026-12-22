@@ -13,8 +13,7 @@ to a PS5 Pro on retail firmware 14.20.
 | `src/main.js`, `src/core.js`, `src/userland.js` | Runtime bootstrap, firmware gate, and native helper plumbing. `main.js` refuses firmware other than 14.20. |
 | `src/firmware/` | Per-firmware offsets, calibration metadata, and the firmware implementation selector. Only 14.20 is included. |
 | `src/webkit/` | The WebKit entry point and the `fontRanges` use-after-free / native read-write stage. |
-| `src/native/` | The fast path (`boot.fast.js`), the full diagnostic fallback (`boot.original.js`), and ROP/call/arena helpers. |
-| `src/poc/` | Example payload used by the chain. |
+| `src/native/` | The boot stage (`boot.fast.js`, the only boot path) and ROP/call/arena helpers. |
 | `elfldr.elf` | ELF loader fetched from `/elfldr.elf`; after loading it exposes `socksrv` on TCP 9021. |
 | `elfldr-src/` | Matching `elfldr` source snapshot under GPL-3.0-or-later. |
 
@@ -25,11 +24,9 @@ to a PS5 Pro on retail firmware 14.20.
 2. The console opens its User's Guide, which requests the guide route over
    HTTPS. `host.py` rewrites `/document/<lang>/ps5/...` to the bundle's
    page (`/index.html` or the requested runtime asset).
-3. The page loads `src/main.js`, which checks the firmware and selects the
-   fast path (`boot.fast.js`) by default. The `?full=1`/`?debug=1`/`?slow=1`
-   query flags select `boot.original.js` for diagnostics; those flags are not
-   reachable through the PS5 User's Guide UI (use a direct test load or host
-   rewrite). `boot.js` is a legacy copy of `boot.original.js` and is not loaded.
+3. The page loads `src/main.js`, which checks the firmware and loads the
+   single boot path (`src/native/boot.fast.js`). There is no diagnostic
+   fallback script or fallback query flag.
 4. The page posts progress to `/beacon/*`, which `host.py` prints and appends
    to the local `beacons.log`.
 5. Near the end of the chain the page fetches `/elfldr.elf`, loads it into the

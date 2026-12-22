@@ -67,12 +67,9 @@ No PSN account, game, or external server is needed.
 │   ├── webkit/
 │   │   ├── arw.js           fontRanges UAF / native read-write chain
 │   │   └── fontranges-entry.js
-│   ├── native/
-│   │   ├── boot.fast.js     default fast path (recommended)
-│   │   ├── boot.original.js full diagnostic fallback (`?full=1`, `?debug=1`, `?slow=1`; direct/test load only)
-│   │   ├── boot.js          legacy copy of boot.original.js (not loaded)
-│   │   ├── rop.js, call.js, arena.js
-│   └── poc/payload.js
+│   └── native/
+│       ├── boot.fast.js     boot stage (only boot path)
+│       └── rop.js, call.js, arena.js
 ├── evidence/14.20-verified-run.log
 ├── LICENSE                  MIT (see Credits)
 └── .gitignore
@@ -246,9 +243,8 @@ curl -k -A 'Mozilla/5.0 (PlayStation; PlayStation 5/14.20)' \
 
 | File | SHA-256 |
 | --- | --- |
-| `src/native/boot.fast.js` | `a50ed70fb79844cb42919c6e2a06655e6ea43da4966f2fda73a451b8742b2ad6` |
-| `src/native/boot.original.js` = `src/native/boot.js` | `21acba29b6ce307685236c1dd4281c4a6304563c11d8b779b92f7cdb29c72ec6` |
-| `src/main.js` | `02404b140eac102386eb6c62c99fb08c15ccc7440580816669ee408c1ae34a92` |
+| `src/native/boot.fast.js` | `8e4ba6ca71b900661e0dad7fd3a723f68c10ca1a85dee6f91f9c31c1e985799d` |
+| `src/main.js` | `aac6d6c136a2d6658c45af1724151d1ad6e024ec483dfe6106983dff1cfa0008` |
 | `elfldr.elf` | `414b08604a058c6a464b13bdbc43b1cc200096bdbd1b16412b31c360e3856b84` |
 | `index.html` = `fontranges-native.html` | `440d280c84456457244893d9b01cf56c4f6ca375f14b079dacd0f280a191df9d` |
 

@@ -55,18 +55,12 @@ python3 -m py_compile host.py
 Do not run a release against an uncommitted working tree; verify the commit
 and hashes in [`verification.md`](verification.md) first.
 
-## Debug fallback
+## Boot path
 
-`src/main.js` selects `src/native/boot.fast.js` by default. Add `?full=1`,
-`?debug=1`, or `?slow=1` to the page URL (or use the
-`fontranges-native.html` compatibility page with those flags) to select
-`src/native/boot.original.js` for slower diagnostics. `src/native/boot.js` is a
-legacy copy of `boot.original.js` and is not loaded by `main.js`.
-
-The PS5 User's Guide route has no address bar and requests a fixed guide path, so
-those query flags are not selectable from the console UI. Use the fallback only
-via a direct test load (for example `fontranges-native.html?full=1` on the host)
-or a host-side rewrite; the default release path from the guide is `boot.fast.js`.
+`src/main.js` always loads `src/native/boot.fast.js`; there is no fallback boot
+script and no `?full=1`/`?debug=1`/`?slow=1` selector. Keep changes to the boot
+stage in `boot.fast.js` and validate them on hardware before updating the hashes
+in the README.
 
 ## Offsets and calibration
 
