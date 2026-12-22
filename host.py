@@ -278,6 +278,17 @@ class GuideHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=ROOT, **kwargs)
 
+    def setup(self):
+        ctx = getattr(self.server, "ssl_context", None)
+        if ctx is not None:
+            sock = self.request
+            sock.settimeout(15)
+            sock = ctx.wrap_socket(sock, server_side=True)
+            sock.settimeout(None)
+            self.request = sock
+            self.connection = sock
+        super().setup()
+
     def log_message(self, fmt, *args):
         pass
 
@@ -439,7 +450,7 @@ def main():
         return 1
 
     httpd.daemon_threads = True
-    httpd.socket = context.wrap_socket(httpd.socket, server_side=True)
+    httpd.ssl_context = context
 
     info(f"host IP: {host_ip}")
     if not args.no_dns:
