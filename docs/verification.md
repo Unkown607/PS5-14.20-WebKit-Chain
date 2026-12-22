@@ -30,6 +30,13 @@ cover:
 The key beacons and final `VERDICT` are recorded in the sanitized excerpt.
 Raw beacon logs are kept locally and are not part of the repository.
 
+The current `boot.fast.js` also includes the P12FD fd-table boundary adaptation
+(`g3 = 0x7ff - g2`; commit `9a86d34`). The commit records a live verification on
+PS5 Pro 14.20 (`p12fd-free-reclaim g3=0x7ff lastB=0x800`, `P12FD_GPU_WRITE`,
+`p12esc2-elx-ret out=0`), but no separate sanitized excerpt was added to
+`evidence/` for that later change. Verify hashes against the current commit's
+README table.
+
 ## Hashes and provenance
 
 Release-file hashes are listed in the **Hashes** section of the

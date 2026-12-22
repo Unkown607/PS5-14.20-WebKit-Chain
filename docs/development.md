@@ -60,7 +60,13 @@ and hashes in [`verification.md`](verification.md) first.
 `src/main.js` selects `src/native/boot.fast.js` by default. Add `?full=1`,
 `?debug=1`, or `?slow=1` to the page URL (or use the
 `fontranges-native.html` compatibility page with those flags) to select
-`src/native/boot.original.js` for slower diagnostics.
+`src/native/boot.original.js` for slower diagnostics. `src/native/boot.js` is a
+legacy copy of `boot.original.js` and is not loaded by `main.js`.
+
+The PS5 User's Guide route has no address bar and requests a fixed guide path, so
+those query flags are not selectable from the console UI. Use the fallback only
+via a direct test load (for example `fontranges-native.html?full=1` on the host)
+or a host-side rewrite; the default release path from the guide is `boot.fast.js`.
 
 ## Offsets and calibration
 
@@ -76,7 +82,8 @@ and re-verify on a console before changing the hashes in the README.
 
 ## Building `elfldr`
 
-`elfldr-src/` is a snapshot of
+Normal users do **not** need the PS5 payload SDK to run this bundle; it is only
+needed if you want to rebuild `elfldr.elf`. `elfldr-src/` is a snapshot of
 [ps5-payload-dev/elfldr](https://github.com/ps5-payload-dev/elfldr) commit
 `569a642092ede64a5fc15f5f859d810bc20fe6e3` (v0.50). Follow its
 [`README.md`](../elfldr-src/README.md) and keep its GPL-3.0-or-later license.

@@ -26,8 +26,10 @@ to a PS5 Pro on retail firmware 14.20.
    HTTPS. `host.py` rewrites `/document/<lang>/ps5/...` to the bundle's
    page (`/index.html` or the requested runtime asset).
 3. The page loads `src/main.js`, which checks the firmware and selects the
-   fast path (`boot.fast.js`) by default. The `full`/`debug`/`slow` query
-   flags select `boot.original.js` for diagnostics.
+   fast path (`boot.fast.js`) by default. The `?full=1`/`?debug=1`/`?slow=1`
+   query flags select `boot.original.js` for diagnostics; those flags are not
+   reachable through the PS5 User's Guide UI (use a direct test load or host
+   rewrite). `boot.js` is a legacy copy of `boot.original.js` and is not loaded.
 4. The page posts progress to `/beacon/*`, which `host.py` prints and appends
    to the local `beacons.log`.
 5. Near the end of the chain the page fetches `/elfldr.elf`, loads it into the

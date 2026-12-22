@@ -14,7 +14,7 @@ It does **not** include or require kstuff.
 
 - Verified end-to-end on a retail **PS5 Pro, firmware 14.20** on 2026-12-21.
   Verification runs: `rmxx7ovhz-9f8a44813089a780` (initial bundle) and
-  `rmxxbe4a1-6fbd395ee0ea09cf` (this release with `host.py`), including raw-ELF
+  `rmxxbe4a1-6fbd395ee0ea09cf` (the 2026-12-21 release with `host.py`), including raw-ELF
   and HTTPS-URI payload uploads on TCP 9021
   (excerpt: [`evidence/14.20-verified-run.log`](evidence/14.20-verified-run.log)).
 - Only PS5 firmware **14.20** is supported. Other firmware versions fail early
@@ -69,8 +69,8 @@ No PSN account, game, or external server is needed.
 │   │   └── fontranges-entry.js
 │   ├── native/
 │   │   ├── boot.fast.js     default fast path (recommended)
-│   │   ├── boot.original.js full diagnostic fallback (`?full=1`)
-│   │   ├── boot.js          copy of boot.original.js
+│   │   ├── boot.original.js full diagnostic fallback (`?full=1`, `?debug=1`, `?slow=1`; direct/test load only)
+│   │   ├── boot.js          legacy copy of boot.original.js (not loaded)
 │   │   ├── rop.js, call.js, arena.js
 │   └── poc/payload.js
 ├── evidence/14.20-verified-run.log
@@ -208,7 +208,8 @@ Local setup for other users:
    turn, so the page log updates at the end), then open `http://<PS5-IP>:8084` for
    Payload Manager.
 
-The fork README documents build prerequisites, payload configuration and
+The fork README documents build prerequisites (including an optional `make host`
+PC setup host that embeds the installer ELF), payload configuration and
 `autoload.txt` precedence.
 
 ## Documentation
@@ -274,10 +275,11 @@ firmware other than 14.20, calibration/offset metadata is updated, and
 
 The current repository additionally includes the P12FD fd-table boundary
 adaptation (`g3 = 0x7ff - g2` with `P12FD_FD_BOUNDARY_FAIL` guard; commit
-`9a86d34`), live-verified on PS5 Pro 14.20 with `p12fd-free-reclaim g3=0x7ff
-lastB=0x800`, `P12FD_GPU_WRITE`, and `p12esc2-elx-ret out=0`. The hashes table
-above reflects the current files, including that change; `elfldr.elf` is
-unchanged.
+`9a86d34`), reported live-verified on PS5 Pro 14.20 with `p12fd-free-reclaim
+g3=0x7ff lastB=0x800`, `P12FD_GPU_WRITE`, and `p12esc2-elx-ret out=0`. That
+verification is recorded in the commit message; `evidence/` still contains the
+sanitized 2026-12-21 run excerpts only. The hashes table above reflects the
+current files, including that change; `elfldr.elf` is unchanged.
 
 ## Credits & license
 
