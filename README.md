@@ -179,6 +179,47 @@ If port 9021 is not reachable, close and reopen **User's Guide** from Settings a
 wait for the final `p12esc2-elx-ret` beacon again. Keep the User's Guide page open
 until you are finished.
 
+## Offline homescreen autoloader & Payload Manager (14.20)
+
+This repository delivers the WebKit chain and the `elfldr` payload server. For a
+fully offline homescreen flow with payload management, use the 14.20 fork
+[`Unkown607/ps5-webkit-autoloader`](https://github.com/Unkown607/ps5-webkit-autoloader)
+(branch `feat/fw1420-fontranges`). It vendors this chain and adds:
+
+- firmware dispatch for **14.20** to the fontRanges chain (no Wobkot/Relapse, no kstuff);
+- a vendored `elfldr` v0.50 (`vendor/fontranges1420/elfldr.ps5.elf`);
+- **native payload handoff**: after `elfldr` starts on `127.0.0.1:9021`, the chain
+  fetches the cached `ps5-unified-autoloader` ELF from AppCache and streams it over
+  a raw loopback socket to `9021`;
+- `ps5-unified-autoloader` → **Payload Manager v0.6.6** web UI on
+  `http://<PS5-IP>:8084`, unless `ps5_autoloader/autoload.txt` is present.
+
+Local setup for other users:
+
+1. Bring up TCP 9021 once using this repository's User's Guide route (or any working
+   `elfldr` on 9021).
+2. Build the autoloader installer from the fork (Docker `./build_release.sh`, or the
+   tested PS5 SDK v0.50 recipe in that README) and upload it:
+   `nc -N <PS5-IP> 9021 < installer.elf`.
+3. The installer caches the offline page and creates the **WebKit Autoloader**
+   homescreen shortcut. Reboot and launch it from the homescreen; no PC/DNS is
+   needed for normal launches.
+4. Wait for the chain to finish (it currently runs as one synchronous ~35–40 s JS
+   turn, so the page log updates at the end), then open `http://<PS5-IP>:8084` for
+   Payload Manager.
+
+The fork README documents build prerequisites, payload configuration and
+`autoload.txt` precedence.
+
+## Documentation
+
+- [`docs/architecture.md`](docs/architecture.md) — components, request flow and chain stages
+- [`docs/development.md`](docs/development.md) — local server smoke test, checks and build notes
+- [`docs/payloads.md`](docs/payloads.md) — TCP 9021 protocol and security notes
+- [`docs/verification.md`](docs/verification.md) — scope of verification and reproducing checks
+- [`docs/troubleshooting.md`](docs/troubleshooting.md) — common failure modes
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`SECURITY.md`](SECURITY.md) — contribution and disclosure rules
+
 ## Troubleshooting
 
 | Symptom | Cause / fix |
@@ -204,8 +245,8 @@ curl -k -A 'Mozilla/5.0 (PlayStation; PlayStation 5/14.20)' \
 
 | File | SHA-256 |
 | --- | --- |
-| `src/native/boot.fast.js` | `2281932ab5fba5581e3587b66b8b55bff120be4b66b134cac1b845370de9e18f` |
-| `src/native/boot.original.js` = `src/native/boot.js` | `b367661f01f894276804345d52133445ce45b8e53d43e9dde4e031376c1f2154` |
+| `src/native/boot.fast.js` | `a50ed70fb79844cb42919c6e2a06655e6ea43da4966f2fda73a451b8742b2ad6` |
+| `src/native/boot.original.js` = `src/native/boot.js` | `21acba29b6ce307685236c1dd4281c4a6304563c11d8b779b92f7cdb29c72ec6` |
 | `src/main.js` | `02404b140eac102386eb6c62c99fb08c15ccc7440580816669ee408c1ae34a92` |
 | `elfldr.elf` | `414b08604a058c6a464b13bdbc43b1cc200096bdbd1b16412b31c360e3856b84` |
 | `index.html` = `fontranges-native.html` | `440d280c84456457244893d9b01cf56c4f6ca375f14b079dacd0f280a191df9d` |
@@ -219,8 +260,8 @@ curl -k -A 'Mozilla/5.0 (PlayStation; PlayStation 5/14.20)' \
 
 - `rmxx7ovhz-9f8a44813089a780` — initial bundle, pre-sanitization `boot.fast.js`
   SHA-256 `ad173131ab09aa8f2e4a930977f7977919e05f9e9e1dbc25b1488478ebf2f7eb`.
-- `rmxxbe4a1-6fbd395ee0ea09cf` — this release (sanitized `boot.fast.js` SHA-256
-  `2281932ab5fba5581e3587b66b8b55bff120be4b66b134cac1b845370de9e18f`,
+- `rmxxbe4a1-6fbd395ee0ea09cf` — the 2026-12-21 release (sanitized `boot.fast.js`
+  SHA-256 `2281932ab5fba5581e3587b66b8b55bff120be4b66b134cac1b845370de9e18f`,
   `host.py`, `index.html`), served through the User's Guide route. After the
   chain finished, TCP 9021 accepted a raw test ELF and an HTTPS URI payload; both
   returned `P1420_HELLO_OK|uid=0`.
@@ -229,8 +270,14 @@ Changes since the initial run: the diagnostic `/user/home/<id>` probe now derive
 the per-user directory from the listing instead of hardcoding a console ID
 (verified in this run: `p12fs-open-uhid fd=0x00000809`), `main.js` rejects
 firmware other than 14.20, calibration/offset metadata is updated, and
-`host.py`/README/evidence were added. The exploit logic in `boot.fast.js` and the
-`elfldr.elf` binary are unchanged.
+`host.py`/README/evidence were added.
+
+The current repository additionally includes the P12FD fd-table boundary
+adaptation (`g3 = 0x7ff - g2` with `P12FD_FD_BOUNDARY_FAIL` guard; commit
+`9a86d34`), live-verified on PS5 Pro 14.20 with `p12fd-free-reclaim g3=0x7ff
+lastB=0x800`, `P12FD_GPU_WRITE`, and `p12esc2-elx-ret out=0`. The hashes table
+above reflects the current files, including that change; `elfldr.elf` is
+unchanged.
 
 ## Credits & license
 
