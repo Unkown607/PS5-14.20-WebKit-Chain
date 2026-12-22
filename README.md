@@ -243,7 +243,7 @@ curl -k -A 'Mozilla/5.0 (PlayStation; PlayStation 5/14.20)' \
 
 | File | SHA-256 |
 | --- | --- |
-| `src/native/boot.fast.js` | `8e4ba6ca71b900661e0dad7fd3a723f68c10ca1a85dee6f91f9c31c1e985799d` |
+| `src/native/boot.fast.js` | `cc200da069ef7002cccec7e979f276b0580568353f63f2b66e2bb2edbd20fcc1` |
 | `src/main.js` | `aac6d6c136a2d6658c45af1724151d1ad6e024ec483dfe6106983dff1cfa0008` |
 | `elfldr.elf` | `414b08604a058c6a464b13bdbc43b1cc200096bdbd1b16412b31c360e3856b84` |
 | `index.html` = `fontranges-native.html` | `440d280c84456457244893d9b01cf56c4f6ca375f14b079dacd0f280a191df9d` |
