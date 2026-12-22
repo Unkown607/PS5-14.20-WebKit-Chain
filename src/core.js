@@ -16,14 +16,6 @@ const logger = {
     if (this.console) {
       this.console.append(`${prefix} ${String(msg).replace(/\n/g, `\n${prefix} `)}\n`);
       this.console.scrollTop = this.console.scrollHeight;
-      if (!this._scrollPending && typeof requestAnimationFrame === 'function') {
-        this._scrollPending = true;
-        const self = this;
-        requestAnimationFrame(() => {
-          self._scrollPending = false;
-          if (self.console) self.console.scrollTop = self.console.scrollHeight;
-        });
-      }
     }
 
     if (typeof beacon === 'function') {
